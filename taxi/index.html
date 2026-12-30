@@ -257,17 +257,24 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 .pick-block{width:100%;background:rgba(255,253,246,.72);border:2px solid var(--line);border-radius:18px;padding:8px 8px 10px;display:flex;flex-direction:column;gap:6px;text-align:left}
 .pick-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 2px}
 .pick-head b{font-family:Jua,sans-serif;font-size:15px;font-weight:400;color:#B4651D;flex:0 0 auto}
-.pick-head span{font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pick-head span{font-size:11px;color:var(--ink2);line-height:1.35;text-align:right;min-width:0}
+.pick-head span small{font-size:10px;color:var(--ink2);opacity:.88}
 .town-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .town-btn{
-  min-height:70px;border-radius:16px;border:3px solid var(--line);background:var(--panel);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;
+  min-height:98px;border-radius:16px;border:3px solid var(--line);background:var(--panel);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 2px;
   font-family:Jua,sans-serif;font-size:13px;color:var(--ink);line-height:1.1;
   box-shadow:0 3px 0 rgba(214,180,110,.28);transition:transform .12s,box-shadow .12s,border-color .12s;
 }
-.town-btn .t-ic{font-size:23px;line-height:1}
+.town-btn .t-ic{font-size:22px;line-height:1}
+.town-btn .t-nm{font-size:13px}
+.town-btn .t-grid{display:grid;width:28px;height:28px;gap:1px;margin-top:1px;padding:2px;border-radius:6px;background:rgba(255,255,255,.55);border:1px solid rgba(90,60,20,.16)}
+.town-btn .t-grid i{display:block;background:currentColor;opacity:.82;border-radius:1px}
+.town-btn .t-sz{display:flex;align-items:baseline;gap:2px;font-family:Pretendard,sans-serif;font-size:10px;color:var(--ink2);line-height:1.1;white-space:nowrap}
+.town-btn .t-sz b{font-family:Jua,sans-serif;font-size:12px;font-weight:400;color:#B4651D}
 .town-btn:active{transform:scale(.95)}
 .town-btn.on{border-color:var(--gold-d);box-shadow:0 0 0 3px rgba(255,201,60,.5),0 3px 0 rgba(214,180,110,.3);transform:translateY(-2px)}
+.map-tip{font-size:11px;color:var(--ink2);padding:0 2px;line-height:1.4}
 .time-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .time-pill{
   min-height:58px;border-radius:18px;background:var(--panel);border:3px solid var(--line);
@@ -474,6 +481,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
     <div class="pick-block">
       <div class="pick-head"><b>동네 선택</b><span id="townDesc">☀️ 햇살 동네</span></div>
       <div class="town-row" id="townRow"></div>
+      <div class="map-tip">🗺️ 동네가 넓어질수록 맵이 커지고, 먼 목적지일수록 기본요금도 쑥쑥 올라가요!</div>
     </div>
     <div class="pick-block">
       <div class="pick-head"><b>영업 시간</b><span>시간이 다 되면 정산해요</span></div>
@@ -569,12 +577,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webki
 // =====================================================================
 //  데이터
 // =====================================================================
+// grid: 교차로 격자 수(한 변) · tier: 맵 크기 별명.
+// 동네가 올라갈수록 맵이 4×4 → 5×5 → 6×6 → 7×7 → 8×8 로 넓어져요.
 var ZONES = [
-  {name:'햇살 동네', icon:'☀️', short:'햇살', tag:'조용한 동네 · 연습하기 딱!', ground:'#F1E4C2', road:'#59606E', line:'#F6EFD9', walk:'#E9DCBE', walkLine:'#D8C79E', deco:'tree',    tint:'rgba(255,214,120,0.10)'},
-  {name:'강변 도시', icon:'🌊', short:'강변', tag:'바닷바람 씽씽',              ground:'#DDEDE6', road:'#4F5F68', line:'#EAF6F2', walk:'#D9E6DD', walkLine:'#C2D6CB', deco:'water',   tint:'rgba(90,190,190,0.08)'},
-  {name:'노을 거리', icon:'🌇', short:'노을', tag:'해 질 녘 드라이브',          ground:'#F7DDC6', road:'#5C4B4E', line:'#FFEAD6', walk:'#EFD2BA', walkLine:'#DEB99B', deco:'sunset',  tint:'rgba(255,140,80,0.12)'},
-  {name:'벚꽃 마을', icon:'🌸', short:'벚꽃', tag:'꽃잎이 흩날려요',            ground:'#FBE7ED', road:'#5E5560', line:'#FFF2F6', walk:'#F3DCE4', walkLine:'#E4C4D0', deco:'petal',   tint:'rgba(255,170,200,0.12)'},
-  {name:'축제 거리', icon:'🏮', short:'축제', tag:'귀빈 손님이 자주 와요',      ground:'#E8DDF2', road:'#4A4258', line:'#F5EEFF', walk:'#DED2EE', walkLine:'#C9B8DE', deco:'lantern', tint:'rgba(150,110,240,0.10)'}
+  {name:'햇살 동네', icon:'☀️', short:'햇살', grid:4, tier:'아담',  tag:'조용한 동네 · 연습하기 딱!', ground:'#F1E4C2', road:'#59606E', line:'#F6EFD9', walk:'#E9DCBE', walkLine:'#D8C79E', deco:'tree',    tint:'rgba(255,214,120,0.10)'},
+  {name:'강변 도시', icon:'🌊', short:'강변', grid:5, tier:'알찬',  tag:'바닷바람 씽씽',              ground:'#DDEDE6', road:'#4F5F68', line:'#EAF6F2', walk:'#D9E6DD', walkLine:'#C2D6CB', deco:'water',   tint:'rgba(90,190,190,0.08)'},
+  {name:'노을 거리', icon:'🌇', short:'노을', grid:6, tier:'넓은',  tag:'해 질 녘 드라이브',          ground:'#F7DDC6', road:'#5C4B4E', line:'#FFEAD6', walk:'#EFD2BA', walkLine:'#DEB99B', deco:'sunset',  tint:'rgba(255,140,80,0.12)'},
+  {name:'벚꽃 마을', icon:'🌸', short:'벚꽃', grid:7, tier:'시원한', tag:'꽃잎이 흩날려요',            ground:'#FBE7ED', road:'#5E5560', line:'#FFF2F6', walk:'#F3DCE4', walkLine:'#E4C4D0', deco:'petal',   tint:'rgba(255,170,200,0.12)'},
+  {name:'축제 거리', icon:'🏮', short:'축제', grid:8, tier:'초대형', tag:'귀빈 손님이 자주 와요',      ground:'#E8DDF2', road:'#4A4258', line:'#F5EEFF', walk:'#DED2EE', walkLine:'#C9B8DE', deco:'lantern', tint:'rgba(150,110,240,0.10)'}
 ];
 
 var LANDMARKS = [
@@ -587,6 +597,50 @@ var LANDMARKS = [
   {name:'카페',   icon:'☕', color:'#B45309', light:'#FDE68A', line:'#E9C97A', kind:'cafe',    side:'top'},
   {name:'편의점', icon:'🏬', color:'#7C3AED', light:'#EDE9FE', line:'#C9BCF7', kind:'store',   side:'right'},
   {name:'도서관', icon:'📚', color:'#4F46E5', light:'#E0E7FF', line:'#B6C0F7', kind:'library', side:'left'}
+];
+
+// 동네가 넓어질 때 3×3 바깥 블록에 채워 넣는 랜드마크들 (4×4에선 안 쓰임 · 8×8에서 49곳이 모두 서로 달라요)
+var EXTRA_LANDMARKS = [
+  {name:'빵집',     icon:'🥐', color:'#D97706', light:'#FEF3C7', line:'#FCD34D', kind:'cafe',    side:'left'},
+  {name:'꽃집',     icon:'💐', color:'#DB2777', light:'#FCE7F3', line:'#F9A8D4', kind:'store',   side:'right'},
+  {name:'영화관',   icon:'🎬', color:'#7C3AED', light:'#EDE9FE', line:'#C4B5FD', kind:'',        side:'bottom'},
+  {name:'서점',     icon:'📖', color:'#0D9488', light:'#CCFBF1', line:'#99F6E4', kind:'library', side:'left'},
+  {name:'식당',     icon:'🍜', color:'#EA580C', light:'#FFEDD5', line:'#FDBA74', kind:'',        side:'top'},
+  {name:'미용실',   icon:'💇', color:'#C026D3', light:'#FAE8FF', line:'#F0ABFC', kind:'',        side:'right'},
+  {name:'우체국',   icon:'📮', color:'#DC2626', light:'#FEE2E2', line:'#FCA5A5', kind:'',        side:'left'},
+  {name:'경찰서',   icon:'🚓', color:'#1D4ED8', light:'#DBEAFE', line:'#93C5FD', kind:'',        side:'bottom'},
+  {name:'소방서',   icon:'🚒', color:'#B91C1C', light:'#FEE2E2', line:'#FCA5A5', kind:'',        side:'top'},
+  {name:'박물관',   icon:'🏛️', color:'#92400E', light:'#FEF3C7', line:'#FCD34D', kind:'',        side:'right'},
+  {name:'놀이공원', icon:'🎡', color:'#EC4899', light:'#FCE7F3', line:'#F9A8D4', kind:'park',    side:'left'},
+  {name:'동물원',   icon:'🦁', color:'#CA8A04', light:'#FEF9C3', line:'#FDE047', kind:'',        side:'top'},
+  {name:'시장',     icon:'🧺', color:'#65A30D', light:'#ECFCCB', line:'#BEF264', kind:'mart',    side:'bottom'},
+  {name:'주유소',   icon:'⛽', color:'#475569', light:'#F1F5F9', line:'#CBD5E1', kind:'',        side:'right'},
+  {name:'약국',     icon:'💊', color:'#059669', light:'#D1FAE5', line:'#6EE7B7', kind:'',        side:'left'},
+  {name:'카센터',   icon:'🔧', color:'#334155', light:'#E2E8F0', line:'#CBD5E1', kind:'',        side:'right'},
+  {name:'체육관',   icon:'🏋️', color:'#0369A1', light:'#E0F2FE', line:'#7DD3FC', kind:'',        side:'top'},
+  {name:'수영장',   icon:'🏊', color:'#0284C7', light:'#E0F2FE', line:'#7DD3FC', kind:'',        side:'bottom'},
+  {name:'음악당',   icon:'🎵', color:'#6D28D9', light:'#EDE9FE', line:'#C4B5FD', kind:'',        side:'left'},
+  {name:'사진관',   icon:'📷', color:'#0F766E', light:'#CCFBF1', line:'#5EEAD4', kind:'',        side:'right'},
+  {name:'피자집',   icon:'🍕', color:'#C2410C', light:'#FFEDD5', line:'#FDBA74', kind:'',        side:'top'},
+  {name:'치킨집',   icon:'🍗', color:'#B45309', light:'#FEF3C7', line:'#FCD34D', kind:'',        side:'bottom'},
+  {name:'아이스크림', icon:'🍦', color:'#EC4899', light:'#FCE7F3', line:'#F9A8D4', kind:'',      side:'left'},
+  {name:'장난감집', icon:'🧸', color:'#A16207', light:'#FEF9C3', line:'#FDE047', kind:'store',   side:'right'},
+  {name:'문구점',   icon:'✏️', color:'#2563EB', light:'#DBEAFE', line:'#93C5FD', kind:'',        side:'top'},
+  {name:'정원',     icon:'🌷', color:'#16A34A', light:'#DCFCE7', line:'#86EFAC', kind:'park',    side:'bottom'},
+  {name:'전망대',   icon:'🔭', color:'#0E7490', light:'#CFFAFE', line:'#67E8F9', kind:'',        side:'right'},
+  {name:'버스터미널', icon:'🚌', color:'#1D4ED8', light:'#DBEAFE', line:'#93C5FD', kind:'station', side:'left'},
+  {name:'대학교',   icon:'🎓', color:'#4338CA', light:'#E0E7FF', line:'#A5B4FC', kind:'school',  side:'top'},
+  {name:'백화점',   icon:'🛍️', color:'#BE185D', light:'#FCE7F3', line:'#F9A8D4', kind:'store',   side:'bottom'},
+  {name:'호텔',     icon:'🏨', color:'#7C2D12', light:'#FFEDD5', line:'#FDBA74', kind:'',        side:'left'},
+  {name:'사찰',     icon:'🛕', color:'#A16207', light:'#FEF3C7', line:'#FCD34D', kind:'',        side:'right'},
+  {name:'분수광장', icon:'⛲', color:'#0891B2', light:'#CFFAFE', line:'#67E8F9', kind:'park',    side:'top'},
+  {name:'기록관',   icon:'🗄️', color:'#4F46E5', light:'#E0E7FF', line:'#A5B4FC', kind:'library', side:'bottom'},
+  {name:'도자기방', icon:'🏺', color:'#B45309', light:'#FEF3C7', line:'#FCD34D', kind:'',        side:'left'},
+  {name:'학원',     icon:'📐', color:'#0D9488', light:'#CCFBF1', line:'#5EEAD4', kind:'',        side:'right'},
+  {name:'세탁소',   icon:'👕', color:'#2563EB', light:'#DBEAFE', line:'#93C5FD', kind:'',        side:'top'},
+  {name:'떡집',     icon:'🍡', color:'#BE185D', light:'#FCE7F3', line:'#F9A8D4', kind:'',        side:'left'},
+  {name:'과일가게', icon:'🍎', color:'#DC2626', light:'#FEE2E2', line:'#FCA5A5', kind:'',        side:'right'},
+  {name:'철물점',   icon:'🔨', color:'#475569', light:'#F1F5F9', line:'#CBD5E1', kind:'',        side:'bottom'}
 ];
 
 var RARITY = {
@@ -721,6 +775,7 @@ var game = {
   riders: [],
   obstacles: [],
   fare: 0,
+  tripBase: 0,             // 이번 손님의 기본 요금(거리 비례)
   dist: 0,
   penalty: 0,
   coins: [],
@@ -820,12 +875,25 @@ function sndPullTone(rar){
 // =====================================================================
 //  세상 만들기
 // =====================================================================
-var WORLD = 2000;
-var ROADS = [250, 750, 1250, 1750];
+// 동네별로 다시 계산되는 세상 크기 — applyMap(town)이 GRID에 맞춰 전부 새로 깔아요.
+//   맵 한 변 WORLD = FRAME*2 + RW + (GRID-1)*ROAD_STEP  → 4×4:2000 · 5×5:2500 · 6×6:3000 · 7×7:3500 · 8×8:4000
+//   첫 교차로 중심 ROADS[0] = FRAME + RW/2 = 250, 교차로 간격 500 (블록 한 변 350은 모든 동네가 같아요)
+var GRID = 4;
+var ROAD_STEP = 500;
 var RW = 150;
+var FRAME = 175;
+var WORLD = 2000;
+var ROADS = [];
 var blocks = [];
 var spots = [];
 var traffic = [];
+var destLms = [];   // 이 동네의 목적지 후보(블록마다 하나, 서로 다른 랜드마크)
+var INTERS = [];
+var LIGHT_CYCLE = 14, LIGHT_G = 7, LIGHT_Y = 2;   // 초록 7초 → 노랑 2초 → 빨강 5초
+
+function landmarkCopy(src){
+  return {name: src.name, icon: src.icon, color: src.color, light: src.light, line: src.line, kind: src.kind, side: src.side};
+}
 
 function padFor(x, y, w, h, side){
   if(side === 'left')  return {x: x + 28, y: y + h / 2, side: side};
@@ -834,13 +902,24 @@ function padFor(x, y, w, h, side){
   return {x: x + w / 2, y: y + h - 28, side: side};
 }
 
+function layoutRoads(n){
+  GRID = clamp(n | 0, 4, 8);
+  WORLD = FRAME * 2 + RW + (GRID - 1) * ROAD_STEP;
+  ROADS = [];
+  for(var i = 0; i < GRID; i++) ROADS.push(FRAME + RW / 2 + i * ROAD_STEP);
+}
+
 function buildWorld(){
-  blocks = []; spots = [];
-  for(var j = 0; j < 3; j++){
-    for(var i = 0; i < 3; i++){
+  blocks = []; spots = []; destLms = [];
+  var n = GRID - 1, extra = 0;
+  for(var j = 0; j < n; j++){
+    for(var i = 0; i < n; i++){
       var x = ROADS[i] + RW / 2, y = ROADS[j] + RW / 2;
       var w = ROADS[i + 1] - ROADS[i] - RW, h = ROADS[j + 1] - ROADS[j] - RW;
-      var lm = LANDMARKS[j * 3 + i];
+      // 3×3 안쪽은 원래 랜드마크 그대로(햇살 동네와 100% 같은 배치), 바깥 블록은 새 랜드마크로 채워요
+      var lm;
+      if(j < 3 && i < 3) lm = landmarkCopy(LANDMARKS[j * 3 + i]);
+      else lm = landmarkCopy(EXTRA_LANDMARKS[extra++ % EXTRA_LANDMARKS.length]);
       var b = {
         x: x, y: y, w: w, h: h, lm: lm,
         solid: {x: x + 58, y: y + 58, w: w - 116, h: h - 116}
@@ -848,6 +927,7 @@ function buildWorld(){
       b.pad = padFor(x, y, w, h, lm.side);
       b.pad.bi = blocks.length;
       blocks.push(b);
+      destLms.push(lm);
     }
   }
   for(var k = 0; k < blocks.length; k++){
@@ -865,15 +945,35 @@ function buildWorld(){
     }
   }
 }
-var LIGHT_CYCLE = 14, LIGHT_G = 7, LIGHT_Y = 2;   // 초록 7초 → 노랑 2초 → 빨강 5초
-var INTERS = [];
-(function buildInters(){
-  for(var j = 0; j < 4; j++){
-    for(var i = 0; i < 4; i++){
+
+function buildInters(){
+  INTERS = [];
+  for(var j = 0; j < GRID; j++){
+    for(var i = 0; i < GRID; i++){
       INTERS.push({x: ROADS[i], y: ROADS[j], phase: ((i * 3 + j) % 4) * (LIGHT_CYCLE / 4), cool: 0});
     }
   }
-})();
+}
+
+// 선택한 동네의 맵(도로 격자·블록·신호등)을 통째로 다시 깔아요.
+function applyMap(town){
+  var z = ZONES[clamp(town | 0, 0, ZONES.length - 1)];
+  layoutRoads(z.grid);
+  buildWorld();
+  buildInters();
+  game.riders = [];
+  game.pax = null;
+  traffic = [];
+  game.petals = [];
+}
+
+// 세로 도로 맨 왼쪽(ROADS[0]) · 가운데 블록 사이 도로 한가운데에서 출발 (교차로 한복판이 아니라 안전!)
+function startSpot(){
+  var mid = Math.floor((GRID - 1) / 2);
+  return {x: ROADS[0], y: (ROADS[mid] + ROADS[mid + 1]) / 2};
+}
+function maxRiders(){ return 3 + Math.max(0, GRID - 4); }
+function mapAreaRatio(){ return (WORLD * WORLD) / (2000 * 2000); }
 function lightPhaseAt(it, t){
   var p = (t + it.phase) % LIGHT_CYCLE;
   if(p < 0) p += LIGHT_CYCLE;
@@ -884,7 +984,6 @@ function lightPhaseAt(it, t){
 function lightStateAt(it, axis){
   return lightPhaseAt(it, game.t + (axis === 'V' ? LIGHT_CYCLE / 2 : 0));
 }
-buildWorld();
 
 // =====================================================================
 //  차량 / 장애물
@@ -893,7 +992,7 @@ var MOVER_COLS = ['#E86A5A', '#5A8FE8', '#7CC9A0', '#C9A0E8', '#E8B85A', '#9AA7B
 
 function makeMover(type){
   var horiz = Math.random() < 0.5;
-  var ri = (Math.random() * 4) | 0;
+  var ri = (Math.random() * GRID) | 0;
   var dir = Math.random() < 0.5 ? 1 : -1;
   var lane = dir > 0 ? 32 : -32;
   var spd = type === 'scooter' ? rnd(120, 175) : rnd(65, 120);
@@ -918,22 +1017,24 @@ function makeMover(type){
 }
 function makeCone(){
   var horiz = Math.random() < 0.5;
-  var ri = (Math.random() * 4) | 0;
+  var ri = (Math.random() * GRID) | 0;
   var side = Math.random() < 0.5 ? -1 : 1;
   var o = {type: 'cone', r: 13, col: '#F07B2A', vx: 0, vy: 0, angle: 0, x: 0, y: 0, speed: 0};
   if(horiz){ o.x = rnd(220, WORLD - 220); o.y = ROADS[ri] + side * 60; }
   else { o.y = rnd(220, WORLD - 220); o.x = ROADS[ri] + side * 60; }
   if(dist2(o.x, o.y, game.taxi.x, game.taxi.y) < 150){
-    if(horiz) o.x = (o.x + 620) % (WORLD - 220) + 220;
-    else o.y = (o.y + 620) % (WORLD - 220) + 220;
+    if(horiz) o.x = 220 + ((o.x - 220 + 620) % Math.max(1, WORLD - 440));
+    else o.y = 220 + ((o.y - 220 + 620) % Math.max(1, WORLD - 440));
   }
   return o;
 }
 function buildTraffic(info){
   traffic = [];
-  var cars = Math.round(3 + info.traffic * 5);
-  var scooters = Math.round(1 + info.traffic * 3);
-  var cones = Math.round(3 + info.traffic * 4);
+  // 맵 넓이(면적)에 비례해 차·스쿠터·콘도 늘어나요 (4×4는 예전과 똑같음)
+  var dens = clamp(mapAreaRatio(), 1, 4.2);
+  var cars = Math.min(32, Math.round((3 + info.traffic * 5) * dens));
+  var scooters = Math.min(14, Math.round((1 + info.traffic * 3) * dens));
+  var cones = Math.min(28, Math.round((3 + info.traffic * 4) * dens));
   var i;
   for(i = 0; i < cars; i++) traffic.push(makeMover('car'));
   for(i = 0; i < scooters; i++) traffic.push(makeMover('scooter'));
@@ -965,7 +1066,8 @@ var PAX_STYLES = [
 ];
 
 function blockOfLandmark(lm){
-  for(var i = 0; i < blocks.length; i++){ if(blocks[i].lm.name === lm.name) return blocks[i]; }
+  for(var i = 0; i < blocks.length; i++){ if(blocks[i].lm === lm) return blocks[i]; }
+  for(var j = 0; j < blocks.length; j++){ if(blocks[j].lm.name === lm.name) return blocks[j]; }
   return blocks[0];
 }
 
@@ -974,8 +1076,10 @@ function addRider(forceVip){
   for(var tries = 0; tries < 40; tries++){
     var sp = spots[(Math.random() * spots.length) | 0];
     var b = blocks[sp.bi];
-    var dest = pickOne(LANDMARKS);
-    if(dest.name === b.lm.name) continue;
+    var dest = pickOne(destLms);
+    if(dest === b.lm) continue;
+    var destBlock = blockOfLandmark(dest);
+    if(spots.length > 40 && dist2(sp.x, sp.y, destBlock.pad.x, destBlock.pad.y) < 320) continue;   // 넓은 동네에선 너무 가까운 목적지는 피해요
     if(dist2(sp.x, sp.y, game.taxi.x, game.taxi.y) < 230) continue;
     var ok = true;
     for(var i = 0; i < game.riders.length; i++){
@@ -985,7 +1089,7 @@ function addRider(forceVip){
     var style = pickOne(PAX_STYLES);
     if(forceVip || Math.random() < info.vipChance) style = PAX_STYLES[5];
     game.riders.push({
-      x: sp.x, y: sp.y, dest: dest, pad: blockOfLandmark(dest).pad,
+      x: sp.x, y: sp.y, dest: dest, pad: destBlock.pad,
       style: style, phase: Math.random() * 6.28, near: false, hop: 0
     });
     return true;
@@ -1002,6 +1106,7 @@ function resetRun(){
   save.shiftSec = info.shiftSec;
   game.town = info.town;
   game.shiftSec = info.shiftSec;
+  applyMap(info.town);
   game.netEarned = 0;
   game.grossEarned = 0;
   game.runInsurance = 0;
@@ -1011,6 +1116,7 @@ function resetRun(){
   game.tripsDone = 0;
   game.pax = null;
   game.fare = 0;
+  game.tripBase = 0;
   game.dist = 0;
   game.penalty = 0;
   game.riders = [];
@@ -1024,16 +1130,15 @@ function resetRun(){
   game.lastTickSec = -1;
   game.spawnT = 0;
   for(var li = 0; li < INTERS.length; li++) INTERS[li].cool = 0;
-  var t = game.taxi;
-  t.x = 250; t.y = 1000; t.vx = 0; t.vy = 0; t.angle = -Math.PI / 2; t.boost = 0;
+  var t = game.taxi, sp0 = startSpot();
+  t.x = sp0.x; t.y = sp0.y; t.vx = 0; t.vy = 0; t.angle = -Math.PI / 2; t.boost = 0;
   game.cam.x = t.x; game.cam.y = t.y;
   buildTraffic(info);
-  addRider(false);
-  addRider(false);
-  addRider(false);
+  var z = ZONES[game.town];
+  for(var ri = 0; ri < Math.min(3, maxRiders()); ri++) addRider(false);
   spawnPetals();
   hudDirty.stage = true;
-  setHint(ZONES[game.town].icon + ' ' + ZONES[game.town].name + '에서 ' + shiftLabel(game.shiftSec) + ' 시작! 🚕', 2200);
+  setHint(z.icon + ' ' + z.name + ' (' + z.grid + '×' + z.grid + ' 맵)에서 ' + shiftLabel(game.shiftSec) + ' 시작! 🚕', 2400);
 }
 
 function startShift(){
@@ -1079,9 +1184,9 @@ function updateTimer(dt){
   if(game.timeLeft <= 0) finishShift();
 }
 
-// 시간제에서는 손님이 계속 새로 나타나야 여러 번 태울 수 있다
+// 시간제에서는 손님이 계속 새로 나타나야 여러 번 태울 수 있다 (넓은 동네일수록 한꺼번에 더 많이!)
 function updateRiderFeed(dt){
-  if(game.riders.length >= 3){ game.spawnT = 0; return; }
+  if(game.riders.length >= maxRiders()){ game.spawnT = 0; return; }
   game.spawnT -= dt;
   if(game.spawnT <= 0){
     addRider(false);
@@ -1266,10 +1371,18 @@ function updateCrashCheck(){
 // =====================================================================
 //  손님 태우기 / 내려 주기
 // =====================================================================
+// 기본 요금 — 목적지까지의 직선거리에 비례해서 살짝 더 붙어요 (250px마다 +100원).
+// 넓은 동네일수록 먼 목적지가 많아 기본 요금도 쑥쑥!
+function baseFareFor(r){
+  var d = dist2(r.x, r.y, r.pad.x, r.pad.y);
+  return 3800 + Math.round(d / 250) * 100;
+}
+
 function board(r, idx){
   game.riders.splice(idx, 1);
   game.pax = {style: r.style, dest: r.dest, pad: r.pad};
-  game.fare = 3800;
+  game.tripBase = baseFareFor(r);
+  game.fare = game.tripBase;
   game.dist = 0;
   game.penalty = 0;
   sndChime();
@@ -1278,10 +1391,10 @@ function board(r, idx){
   for(var i = 0; i < 7; i++){
     game.floats.push({x: t.x + rnd(-14, 14), y: t.y - 10, text: pickOne(['💛', '💗', '✨']), life: 1, size: 18, vy: -rnd(35, 70), vx: rnd(-30, 30), color: '#fff'});
   }
-  if(game.riders.length < 2) addRider(false);
+  if(game.riders.length < maxRiders() - 1) addRider(false);
   var ro = josaRo(r.dest.name);
-  if(r.style && r.style.vip) setHint('⭐ 귀빈 손님! ' + r.dest.name + ro + ' 모셔요', 2400);
-  else setHint(r.dest.name + ro + ' 모셔요!', 2200);
+  if(r.style && r.style.vip) setHint('⭐ 귀빈 손님! ' + r.dest.name + ro + ' 모셔요 · 기본 ' + won(game.tripBase), 2600);
+  else setHint(r.dest.name + ro + ' 모셔요! · 기본요금 ' + won(game.tripBase), 2400);
   hudDirty.pax = true;
 }
 
@@ -1305,10 +1418,11 @@ function deliver(){
   showSettle(base, tip, total);
   game.pax = null;
   game.fare = 0;
+  game.tripBase = 0;
   game.dist = 0;
   game.penalty = 0;
   hudDirty.pax = true;
-  if(game.riders.length < 3) addRider(false);
+  if(game.riders.length < maxRiders()) addRider(false);
   hudDirty.stage = true;
 }
 
@@ -1334,7 +1448,7 @@ function updateMeter(dt){
   if(game.pax){
     var sp = Math.sqrt(game.taxi.vx * game.taxi.vx + game.taxi.vy * game.taxi.vy);
     game.dist += sp * dt;
-    game.fare = 3800 + Math.floor(game.dist * 1.7 / 100) * 100;
+    game.fare = (game.tripBase || 3800) + Math.floor(game.dist * 1.7 / 100) * 100;
   }
 }
 
@@ -1449,9 +1563,20 @@ function tick(dt){
   if(!playing){ tx += Math.cos(game.camDrift) * 60; ty += Math.sin(game.camDrift * 0.7) * 40; }
   game.cam.x = lerp(game.cam.x, tx, Math.min(1, dt * 5.5));
   game.cam.y = lerp(game.cam.y, ty, Math.min(1, dt * 5.5));
+  clampCamera();
 
   updateParticles(dt);
   updateHud(false);
+}
+
+// 카메라가 맵 바깥(빈 허허벌판)을 비추지 않도록 화면 절반 크기만큼 안쪽으로 붙잡아요
+function clampCamera(){
+  var s = game.cam.s || 0.7;
+  var hw = (VW / s) / 2, hh = (VH / s) / 2;
+  if(WORLD <= hw * 2) game.cam.x = WORLD / 2;
+  else game.cam.x = clamp(game.cam.x, hw, WORLD - hw);
+  if(WORLD <= hh * 2) game.cam.y = WORLD / 2;
+  else game.cam.y = clamp(game.cam.y, hh, WORLD - hh);
 }
 
 // =====================================================================
@@ -1537,7 +1662,6 @@ function render(){
   drawScreenTint(zone);
 }
 
-var FRAME = 175;
 function drawGround(zone){
   ctx.fillStyle = zone.ground;
   ctx.fillRect(FRAME, FRAME, WORLD - FRAME * 2, WORLD - FRAME * 2);
@@ -1623,7 +1747,7 @@ function frameMotif(x, y, k, zone){
 
 function drawRoads(zone){
   ctx.fillStyle = zone.road;
-  for(var i = 0; i < 4; i++){
+  for(var i = 0; i < GRID; i++){
     var c = ROADS[i];
     if(c + RW / 2 > vb.x && c - RW / 2 < vb.x + vb.w) ctx.fillRect(c - RW / 2, vb.y - 60, RW, vb.h + 120);
     if(c + RW / 2 > vb.y && c - RW / 2 < vb.y + vb.h) ctx.fillRect(vb.x - 60, c - RW / 2, vb.w + 120, RW);
@@ -1633,7 +1757,7 @@ function drawRoads(zone){
   ctx.globalAlpha = 0.45;
   ctx.lineWidth = 4;
   ctx.setLineDash([22, 26]);
-  for(var j = 0; j < 4; j++){
+  for(var j = 0; j < GRID; j++){
     var cc = ROADS[j];
     ctx.beginPath(); ctx.moveTo(cc, vb.y - 60); ctx.lineTo(cc, vb.y + vb.h + 60); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(vb.x - 60, cc); ctx.lineTo(vb.x + vb.w + 60, cc); ctx.stroke();
@@ -1974,7 +2098,7 @@ function drawDestBeam(){
   ctx.beginPath(); ctx.arc(p.x, p.y, 150, 0, 6.29); ctx.fill();
   ctx.restore();
   for(var i = 0; i < blocks.length; i++){
-    if(blocks[i].lm.name === lm.name){ drawPad(blocks[i], true); break; }
+    if(blocks[i].lm === lm){ drawPad(blocks[i], true); break; }
   }
 }
 
@@ -2556,12 +2680,30 @@ function refreshStart(){
 }
 
 // ---------- 자유 영업 선택 (동네 5곳 · 1분/2분) ----------
+function townDots(n){
+  var s = '';
+  for(var k = 0; k < n * n; k++) s += '<i></i>';
+  return s;
+}
+// 동네를 고르면 뒤 배경 지도도 그 동네 크기로 바로 바뀌어요(미리보기)
+function previewTown(town){
+  game.town = clamp(town | 0, 0, ZONES.length - 1);
+  applyMap(game.town);
+  game.coins = []; game.floats = [];
+  var sp = startSpot();
+  game.taxi.x = sp.x; game.taxi.y = sp.y; game.taxi.vx = 0; game.taxi.vy = 0; game.taxi.angle = -Math.PI / 2;
+  game.cam.x = sp.x; game.cam.y = sp.y;
+  clampCamera();
+}
 function buildTownRow(){
   var html = '';
   for(var i = 0; i < ZONES.length; i++){
     var z = ZONES[i];
     html += '<button class="town-btn" data-town="' + i + '" style="background:' + z.ground + ';border-color:' + z.walkLine + '">' +
-            '<span class="t-ic">' + z.icon + '</span><span>' + z.short + '</span></button>';
+            '<span class="t-ic">' + z.icon + '</span>' +
+            '<span class="t-nm">' + z.short + '</span>' +
+            '<span class="t-grid" style="grid-template-columns:repeat(' + z.grid + ',1fr);color:' + z.road + '">' + townDots(z.grid) + '</span>' +
+            '<span class="t-sz"><b>' + z.grid + '×' + z.grid + '</b>' + z.tier + '</span></button>';
   }
   el('townRow').innerHTML = html;
   el('townRow').addEventListener('click', function(e){
@@ -2571,6 +2713,7 @@ function buildTownRow(){
     if(isNaN(t) || t === save.town) return;
     save.town = clamp(t, 0, ZONES.length - 1);
     lsSet('taxi_town', save.town);
+    previewTown(save.town);
     sndChime();
     refreshPicks();
   });
@@ -2587,7 +2730,7 @@ function buildTownRow(){
 }
 function refreshPicks(){
   var zone = ZONES[save.town];
-  el('townDesc').textContent = zone.icon + ' ' + zone.name + ' · ' + zone.tag;
+  el('townDesc').innerHTML = zone.icon + ' ' + zone.name + ' · 🗺️ ' + zone.grid + '×' + zone.grid + ' ' + zone.tier + ' 맵<br><small>' + zone.tag + '</small>';
   var tbs = el('townRow').children;
   for(var i = 0; i < tbs.length; i++){
     if(i === save.town) tbs[i].classList.add('on');
@@ -2895,7 +3038,7 @@ function updateHud(force){
   }
   if(force || hudDirty.stage){
     var zone = ZONES[game.town];
-    el('sbName').textContent = zone.icon + ' ' + zone.name + ' · ' + (game.shiftSec === 120 ? '2분' : '1분');
+    el('sbName').textContent = zone.icon + ' ' + zone.name + ' · ' + zone.grid + '×' + zone.grid + ' · ' + (game.shiftSec === 120 ? '2분' : '1분');
     lastHud.goal = ''; lastHud.time = ''; lastHud.tcls = null; lastHud.trips = -1; lastHud.ins = ''; lastHud.fine = ''; lastHud.net = ''; lastHud.over = null;
     hudDirty.stage = false;
   }
@@ -3164,8 +3307,11 @@ function boot(){
   game.shiftSec = save.shiftSec;
   game.screen = 'start';
   game.paused = true;
-  game.taxi.x = 250; game.taxi.y = 1000;
-  game.cam.x = 250; game.cam.y = 1000;
+  applyMap(save.town);
+  var sp0 = startSpot();
+  game.taxi.x = sp0.x; game.taxi.y = sp0.y;
+  game.cam.x = sp0.x; game.cam.y = sp0.y;
+  clampCamera();
   refreshStart();
   updateMuteIcon();
   bindEvents();
