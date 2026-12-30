@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7dd3fc">
+<title>로운·아린 놀이터</title>
+<style>
+:root{
+  --ink:#1d2b4f;
+  --cream:#fffdf5;
+  --sun:#ffd23f;
+  --sky:#7dd3fc;
+  --mint:#6ee7b7;
+  --coral:#ff8a80;
+  --amber:#fbbf24;
+  --blue:#3b82f6;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;min-height:100%;}
+body{
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  color:var(--ink);
+  background:linear-gradient(180deg,#56ccf2 0%,#9be7ff 38%,#fff3c4 82%,#ffe0ec 100%);
+  padding:calc(env(safe-area-inset-top,0px) + 20px) 16px calc(env(safe-area-inset-bottom,0px) + 32px);
+}
+.wrap{max-width:920px;margin:0 auto;}
+header{text-align:center;margin-bottom:20px;}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 14px;border-radius:999px;
+  background:var(--cream);border:3px solid var(--ink);
+  box-shadow:0 3px 0 var(--ink);
+  font-weight:800;font-size:14px;margin-bottom:10px;
+}
+h1{
+  margin:0;font-size:clamp(32px,7vw,52px);line-height:1.1;
+  font-weight:900;color:#fff;letter-spacing:-0.02em;
+  -webkit-text-stroke:2.5px var(--ink);
+  text-shadow:0 5px 0 var(--ink);
+}
+.subtitle{margin:10px 0 0;font-size:15px;font-weight:700;color:#27406b;}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:16px;margin-top:20px;
+}
+.card{
+  display:flex;flex-direction:column;text-decoration:none;color:inherit;
+  background:var(--cream);border:3.5px solid var(--ink);border-radius:24px;
+  overflow:hidden;box-shadow:0 6px 0 var(--ink);
+  transition:transform .12s ease,box-shadow .12s ease;
+}
+.card:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink);}
+@media(hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 9px 0 var(--ink);}}
+.thumb{
+  height:142px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;border-bottom:3px solid var(--ink);gap:6px;
+}
+.thumb .ico{font-size:58px;line-height:1;filter:drop-shadow(0 4px 0 rgba(29,43,79,.18));}
+.pill{
+  position:absolute;top:12px;right:12px;
+  background:var(--sun);border:2.5px solid var(--ink);border-radius:999px;
+  padding:4px 10px;font-size:12px;font-weight:900;box-shadow:0 2px 0 var(--ink);
+}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1;}
+.title{font-size:21px;font-weight:900;letter-spacing:-0.01em;}
+.desc{font-size:14px;line-height:1.45;color:#415278;font-weight:600;}
+.meta{margin-top:auto;padding-top:10px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:800;}
+.go{
+  display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:12px;
+  background:var(--sun);border:2.5px solid var(--ink);box-shadow:0 2px 0 var(--ink);
+}
+.rank-box{
+  margin-top:26px;background:var(--cream);border:3.5px solid var(--ink);border-radius:24px;
+  box-shadow:0 6px 0 var(--ink);padding:18px 16px;
+}
+.rank-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.rank-title{font-size:20px;font-weight:900;}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;}
+.tab{
+  padding:7px 12px;border-radius:12px;border:2.5px solid var(--ink);
+  background:#f1f5f9;font-size:13px;font-weight:800;cursor:pointer;
+}
+.tab.active{background:var(--sun);box-shadow:0 2px 0 var(--ink);}
+.rank-list{display:flex;flex-direction:column;gap:8px;min-height:80px;}
+.rank-row{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  background:#f8fafc;border:2px solid #cbd5e1;border-radius:14px;font-weight:800;
+}
+.rank-row.top1{background:#fff7cc;border-color:#eab308;}
+.rank-row.top2{background:#f1f5f9;border-color:#94a3b8;}
+.rank-row.top3{background:#ffedd5;border-color:#fb923c;}
+.rank-num{width:28px;text-align:center;font-size:16px;}
+.rank-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.rank-score{color:#1d4ed8;white-space:nowrap;}
+.empty{
+  padding:18px;text-align:center;font-size:14px;font-weight:700;color:#64748b;
+  background:#f8fafc;border:2px dashed #cbd5e1;border-radius:16px;line-height:1.5;
+}
+footer{text-align:center;margin-top:22px;font-size:12px;font-weight:700;color:#334155;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badge">🎮 로운·아린 놀이터</div>
+    <h1>무슨 게임 할까?</h1>
+    <p class="subtitle">30단계 스테이지 · 나라별 카드 뽑기(🇰🇷→🇺🇸→🇩🇪→🇮🇹) · 스마트폰/PC 모두 OK</p>
+  </header>
+
+  <main class="grid">
+    <a class="card" href="./police/">
+      <div class="thumb" style="background:linear-gradient(135deg,#bfdbfe,#e0f2fe);">
+        <span class="pill">30단계</span>
+        <span class="ico">🚓</span>
+      </div>
+      <div class="body">
+        <div class="title">삐뽀삐뽀 도둑잡기</div>
+        <div class="desc">로운·아린 경찰차로 사이렌 울리며 슝! 왕도둑을 잡고 슈퍼 순찰차를 뽑아 보세요.</div>
+        <div class="meta"><span>🇰🇷🇺🇸🇩🇪🇮🇹 8대 수집</span><span class="go">출동하기 ▶</span></div>
+      </div>
+    </a>
+
+    <a class="card" href="./ambulance/">
+      <div class="thumb" style="background:linear-gradient(135deg,#fecaca,#ffedd5);">
+        <span class="pill">30단계</span>
+        <span class="ico">🚑</span>
+      </div>
+      <div class="body">
+        <div class="title">삐뽀삐뽀 구급차</div>
+        <div class="desc">아픈 친구들을 태워 병원으로 안전하게! 사이렌을 울리면 다른 차들이 비켜 줘요.</div>
+        <div class="meta"><span>🇰🇷🇺🇸🇩🇪🇮🇹 구조차 뽑기</span><span class="go">출동하기 ▶</span></div>
+      </div>
+    </a>
+
+    <a class="card" href="./taxi/">
+      <div class="thumb" style="background:linear-gradient(135deg,#fde68a,#fef3c7);">
+        <span class="pill">30단계</span>
+        <span class="ico">🚕</span>
+      </div>
+      <div class="body">
+        <div class="title">씽씽 황금 택시</div>
+        <div class="desc">손님을 태우고 목적지까지 안전 운전! 요금과 팁을 모아 이탈리아 슈퍼 택시에 도전해요.</div>
+        <div class="meta"><span>🇰🇷🇺🇸🇩🇪🇮🇹 택시 수집</span><span class="go">운행하기 ▶</span></div>
+      </div>
+    </a>
+
+    <a class="card" href="./bus/">
+      <div class="thumb" style="background:linear-gradient(135deg,#bbf7d0,#dbeafe);">
+        <span class="pill">30단계</span>
+        <span class="ico">🚌</span>
+      </div>
+      <div class="body">
+        <div class="title">부릉부릉 버스기사</div>
+        <div class="desc">정류장에 딱 멈춰서 문 열고 손님 태우기! 노선을 완주하고 멋진 2층 버스를 뽑아 보세요.</div>
+        <div class="meta"><span>🇰🇷🇺🇸🇩🇪🇮🇹 버스 수집</span><span class="go">운전하기 ▶</span></div>
+      </div>
+    </a>
+  </main>
+
+  <section class="rank-box" aria-label="전국 순위표">
+    <div class="rank-head">
+      <div class="rank-title">🏆 전국 실시간 순위표</div>
+      <div class="tabs" id="rankTabs">
+        <button class="tab active" data-game="police">🚓 도둑잡기</button>
+        <button class="tab" data-game="ambulance">🚑 구급차</button>
+        <button class="tab" data-game="taxi">🚕 택시</button>
+        <button class="tab" data-game="bus">🚌 버스</button>
+      </div>
+    </div>
+    <div class="rank-list" id="rankList"></div>
+  </section>
+
+  <footer>
+    로운·아린을 위해 만든 무료 가족 웹게임 놀이터
+  </footer>
+</div>
+
+<script src="./leaderboard-config.js"></script>
+<script>
+(function(){
+  const listEl = document.getElementById('rankList');
+  const tabs = document.querySelectorAll('#rankTabs .tab');
+  let cur = 'police';
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  async function loadRank(game){
+    const cfg = window.LEADERBOARD_CONFIG || {};
+    if (!cfg.supabaseUrl || !cfg.supabaseAnonKey){
+      listEl.innerHTML = '<div class="empty">아직 실시간 순위표 서버 연결 전이에요.<br>Supabase 설정만 넣으면 모든 플레이어의 점수가 여기 실시간으로 올라와요!</div>';
+      return;
+    }
+    listEl.innerHTML = '<div class="empty">순위를 불러오는 중...</div>';
+    try {
+      const url = cfg.supabaseUrl.replace(/\/$/, '') +
+        '/rest/v1/scores?game=eq.' + encodeURIComponent(game) +
+        '&select=nickname,score,stage,hero,created_at&order=score.desc,stage.desc&limit=20';
+      const res = await fetch(url, {
+        headers: {
+          'apikey': cfg.supabaseAnonKey,
+          'Authorization': 'Bearer ' + cfg.supabaseAnonKey
+        }
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const rows = await res.json();
+      if (!rows.length){
+        listEl.innerHTML = '<div class="empty">아직 등록된 기록이 없어요! 첫 1등이 되어 보세요 🎉</div>';
+        return;
+      }
+      listEl.innerHTML = rows.map((r, i) => {
+        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
+        const cls = i < 3 ? ' top' + (i + 1) : '';
+        const stageTxt = r.stage ? ' · ' + r.stage + '단계' : '';
+        const heroTxt = r.hero ? ' (' + esc(r.hero) + ')' : '';
+        return '<div class="rank-row' + cls + '">' +
+          '<div class="rank-num">' + medal + '</div>' +
+          '<div class="rank-name">' + esc(r.nickname || '익명') + heroTxt + stageTxt + '</div>' +
+          '<div class="rank-score">' + Number(r.score || 0).toLocaleString('ko-KR') + '점</div>' +
+        '</div>';
+      }).join('');
+    } catch (err){
+      listEl.innerHTML = '<div class="empty">순위를 불러오지 못했어요. 잠시 후 다시 열어 주세요.</div>';
+    }
+  }
+
+  tabs.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabs.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      cur = btn.dataset.game;
+      loadRank(cur);
+    });
+  });
+  loadRank(cur);
+})();
+</script>
+</body>
+</html>
